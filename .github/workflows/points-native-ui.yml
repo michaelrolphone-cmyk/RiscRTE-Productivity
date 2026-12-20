@@ -5,6 +5,9 @@ on:
     paths:
       - 'Apps/points*'
       - 'Apps/productivity_scroll.h'
+      - 'Apps/native_scroll_labels.h'
+      - 'Apps/native/points_current.json'
+      - 'scripts/test_native_scroll_labels.py'
       - 'Apps/native/points_native_ui.json'
       - 'scripts/*points*'
       - 'scripts/native_paper_transitions.py'
@@ -26,6 +29,9 @@ on:
     paths:
       - 'Apps/points*'
       - 'Apps/productivity_scroll.h'
+      - 'Apps/native_scroll_labels.h'
+      - 'Apps/native/points_current.json'
+      - 'scripts/test_native_scroll_labels.py'
       - 'Apps/native/points_native_ui.json'
       - 'scripts/*points*'
       - 'scripts/native_paper_transitions.py'
@@ -117,7 +123,13 @@ jobs:
       - name: Verify immutable source and header inventories before executing fixtures
         run: |
           set -euo pipefail
+          python scripts/test_points_current_build.py 2>&1 | tee "$EVIDENCE/current-contract.log"
+          python scripts/test_native_scroll_labels.py 2>&1 | tee "$EVIDENCE/scroll-labels.log"
           python scripts/test_points_native_ui_profile.py 2>&1 | tee "$EVIDENCE/profile-tests.log"
+          python scripts/test_points_native_ui_source_refresh.py \
+            --system-apps "$SYSTEM_APPS" --runtime "$RUNTIME" --utilities "$UTILITIES" \
+            --output "$EVIDENCE/shared-source-preservation" \
+            2>&1 | tee "$EVIDENCE/shared-source-preservation.log"
           python - <<'PY'
           import json, os, subprocess, sys
           from pathlib import Path

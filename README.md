@@ -49,6 +49,14 @@ shared-text composition profile, preserving the installed native-time, storage,
 telemetry and resident-policy selections. It has separate target and lifecycle
 qualification; no publication or hardware activation is implied.
 
+[X4 modal Points 0.6.19](docs/X4_POINTS_MODAL_POLICY.md) adds opt-in editor
+checkpoints to the guarded catalog. Its qualification reproduces the deployed
+0.6.17 and reviewed 0.6.18 builds and also tests direct rendering.
+
+[Badge Points 0.8.0](docs/POINTS_NATIVE_UI.md#current-badge-profile) and
+[Badge Timecard 0.3.2](docs/TIMECARD-CURRENT.md) have explicit current native
+profiles. Their builders leave the shared scenes and frozen targets selectable.
+
 ## Declarative Lists
 
 The NOVA-7 Lists app uses one executable on T-Watch-S3 and X4 and the shared
