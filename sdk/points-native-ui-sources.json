@@ -570,10 +570,10 @@
     }
   },
   "application_source_sha256": {
-    "Apps/points_catalog_app.c": "5e28812a1a64ce684d4305d91a3e8c9d55c18795ff280d8268e71c4c78a7054d",
-    "Apps/points_catalog_controller.h": "e835d438e838fc2d2e60fb972b6d4bfc8313c1d2c296dc42d334e1bb75613b2f",
-    "Apps/points_catalog_paper.inc": "de93a981d8c6b58728bc0c20ddd7975691c1348aed25c4d27347bcb41e0d5d82",
-    "Apps/points_catalog_view.inc": "57b55d5a0369dbd5b479f0220bd1a59e137343ae5307888ee71b26c16b6667ec",
+    "Apps/points_catalog_app.c": "b6671be137c44315b346a2da467be0fad642837f19b84819489f72a3d7627c8b",
+    "Apps/points_catalog_controller.h": "d5b448820065b4fe7ecd44f3323f107c74bbbd4feac6a97fad5b69f53d8c5db9",
+    "Apps/points_catalog_paper.inc": "cd4c25de825326f83d9502d8058cb8258babdf56a914b33b5bc9e7333f562227",
+    "Apps/points_catalog_view.inc": "64085bccd75391c844b1171b83201db4bd872462746a48dfddee7a300c61529b",
     "Apps/points_in_time.c": "c9f6a2c9e8031ca228a2c6f0b7e24781727b115e1d8a90e90be4cd94370c5623",
     "Apps/points_in_time.json": "09a2731e02570a802c81c2a8f2248297dec5d7155b09810ffaa241af769df9e8",
     "Apps/points_native_time.h": "ad5b6068f3e320fbfcd8cc99230e5da751fa57820d4df51506eb7fb8bb165b28",
@@ -592,7 +592,11 @@
     "previous_sha256": {
       "Apps/points_in_time.c": "843f1e6df65615681502f1f4b00830a9f28d60222c11f9059df96ffe2708db3a",
       "Apps/points_native_time.h": "384b2e77cb89281d29788a87ba251a32fe80193b8ed5ca4a1786476f27cd4576",
-      "Apps/points_native_ui.inc": "9a0d8e5df918f6089b2cd70f0729a612cd000169b8b2b64b925256804261cc4b"
+      "Apps/points_native_ui.inc": "9a0d8e5df918f6089b2cd70f0729a612cd000169b8b2b64b925256804261cc4b",
+      "Apps/points_catalog_app.c": "5e28812a1a64ce684d4305d91a3e8c9d55c18795ff280d8268e71c4c78a7054d",
+      "Apps/points_catalog_controller.h": "e835d438e838fc2d2e60fb972b6d4bfc8313c1d2c296dc42d334e1bb75613b2f",
+      "Apps/points_catalog_paper.inc": "de93a981d8c6b58728bc0c20ddd7975691c1348aed25c4d27347bcb41e0d5d82",
+      "Apps/points_catalog_view.inc": "57b55d5a0369dbd5b479f0220bd1a59e137343ae5307888ee71b26c16b6667ec"
     },
     "reason": "Current Points context and shared scene labels are explicit opt-ins. Complete selector-off RTC/UTC direct/snapshot token parity and unchanged legacy dependencies required; no SDK/model/capability/compiler/version change."
   }

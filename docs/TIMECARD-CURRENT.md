@@ -1,8 +1,8 @@
 # Explicit current Badge Timecard profile
 
 The historical native-time 0.2.9 and native UI 0.3.0 profiles remain unchanged.
-The current 0.3.1 builder uses the original civil ledger/model and checked AppData
-bridge, not a replacement model or storage migration. `Apps/timecard.c` remains
+The current 0.3.2 builder keeps the civil ledger, model and checked AppData
+bridge. It requires no storage migration. `Apps/timecard.c` remains
 SHA256 c17b0fed28eb44d2397c740ef56c8f07bc51c3f707d3080ec9ad5849e25a31a9.
 History remains civil dates/minutes: four punches, 400-day capacity, twenty weeks.
 Done writes explicitly; Back cancels an editor; root Back returns to
@@ -13,10 +13,10 @@ Done writes explicitly; Back cancels an editor; root Back returns to
 The builder consumes the canonical Runtime273 SDK, the tagged Alarm2 descriptor
 SDK, current System native scene/Quick composition, and the existing returning
 foreground Light/alarm helper. It adds no Runtime ABI or native provider.
-The current profile requires distinct capabilities at instance1:
+The current profile requires distinct capabilities at instance 1:
 
 - `storage.key-value`: existing time-format reads, no Timecard format writes.
-- `storage.app-data`: private `timecard.json`, maximum49151 bytes, checked revision.
+- `storage.app-data`: private `timecard.json`, maximum 49151 bytes, checked revision.
 - `storage.preferences`: existing copied edit API for explicit shared Quick writes.
 
 No `runtime.realtime.control` or `net.wifi` grant is added. The established Quick
@@ -36,10 +36,10 @@ COMMIT_UNKNOWN. The displayed model rolls back only as the original controller
 already did; this does not claim the backing write was undone. Explicit Retry
 reloads authority before further edits. Unknown/retained results stop callbacks.
 
-A temporary BUSY/IO time-format read never substitutes an unconfirmed12h value
+A temporary BUSY/IO time-format read never substitutes an unconfirmed 12h value
 for a known format. Initial unavailable format shows an explicit pending screen
 and bounded retry, without writing preference defaults or allowing a misleading
-mutation. Genuine absent/malformed preference retains the established12h fallback.
+mutation. Genuine absent/malformed preference retains the established 12h fallback.
 
 ## Presentation and qualification boundary
 

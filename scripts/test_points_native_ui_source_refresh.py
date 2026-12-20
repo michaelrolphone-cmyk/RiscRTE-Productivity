@@ -11,7 +11,7 @@ def main():
  profile=json.loads(PROFILE.read_text());refresh=profile['source_refresh'];assert refresh['baseline_commit']==BASELINE
  roots={'productivity':ROOT,'system':a.system_apps.resolve(),'runtime':a.runtime.resolve(),'utilities':a.utilities.resolve()}
  validate(profile,json.loads(MANIFEST.read_text()),roots)
- includes=stage_headers(out,roots);prior=refresh['previous_sha256'];assert set(prior)=={'Apps/points_in_time.c','Apps/points_native_time.h','Apps/points_native_ui.inc'}
+ includes=stage_headers(out,roots);prior=refresh['previous_sha256'];assert set(prior)=={'Apps/points_native_ui.inc', 'Apps/points_catalog_app.c', 'Apps/points_catalog_controller.h', 'Apps/points_catalog_paper.inc', 'Apps/points_native_time.h', 'Apps/points_in_time.c', 'Apps/points_catalog_view.inc'}
  staged=out/'prior'
  for name,digest in profile['application_source_sha256'].items():
   current=(ROOT/name).read_bytes();assert hashlib.sha256(current).hexdigest()==digest,name

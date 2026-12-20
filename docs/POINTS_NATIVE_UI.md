@@ -191,4 +191,20 @@ changing legacy app behavior.
 
 ## Opt-in current-source refresh
 
-The explicit current Points context and shared-scene scroll labels do not change frozen native selections. `test_points_native_ui_source_refresh.py` compares complete RTC/UTC direct/snapshot preprocessor token streams against exact current-before-Points commit `652fe571`, checks the immutable legacy dependency inventories, and rejects consumption of current-only context or scroll-label headers. Only the three edited application source hashes are refreshed; prior digests and the full baseline commit remain in `source_refresh`. SDK, compiler, manifest, capability and version pins remain unchanged. Token parity is not target-byte or hardware proof.
+The explicit current Points context and shared-scene scroll labels do not change frozen native selections. `test_points_native_ui_source_refresh.py` compares complete RTC/UTC direct/snapshot preprocessor token streams against exact current-before-Points commit `652fe571`, checks the immutable legacy dependency inventories, and rejects consumption of current-only context or scroll-label headers. The source inventory covers the three native app files and four shared catalog files, including the guarded controller and opt-in X4 renderer. Prior digests and the full baseline commit remain in `source_refresh`. SDK, compiler, manifest, capability and version pins remain unchanged. Token parity is not target-byte or hardware proof.
+
+## Current Badge profile
+
+The opt-in Points 0.8.0 builder `scripts/build_points_current.py` uses
+`Apps/native/points_current.json`. Select exact System and Utilities revisions
+with a generalized Points scene facade and the mixed-clock service context,
+plus the compatible Runtime SDK and foreground sleep helper. The builder
+requires the pinned ESP32-S3 GCC 15.2 toolchain. The app copies the service
+projection context to calculate previews and rejects stale identities. It
+cannot edit the clock or write service occurrence data.
+
+Run `scripts/test_points_current_build.py` for the profile contract and
+`scripts/test_native_scroll_labels.py` for both label selections. Provide
+`--build-record` to check a built target and use the same receipt with
+`scripts/test_points_current_ui.py` to exercise the current UI. A profile
+contract run alone does not verify the target or qualify a product image.
