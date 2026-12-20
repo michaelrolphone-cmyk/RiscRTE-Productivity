@@ -65,3 +65,20 @@ Final exact-head hosted results and canonical SHA-256 belong in the PR handoff
 after the runs finish. At initial publication these checks are pending.
 The outputs are component/product projections, not relabeled native firmware
 or a claim that complete device firmware was rebuilt or flashed.
+
+## Recovering the original product inputs
+
+The original Watch and Waveshare Actions downloads expired. The
+[retained input manifest](lists-retained-inputs.json) pins the four original
+files inside [Utilities Viewer run 50077765104](https://github.com/michaelrolphone-cmyk/RiscRTE-Utilities/actions/runs/50077765104).
+Artifact 17129155276 is scheduled to expire on March 17, 2027. Before expiry,
+retain the original bytes and verify any replacement archive against the same
+four hashes in `scripts/package_shared_lists.py`. The Lists workflow retains its
+own full qualification directory for 90 days, including the recovered inputs.
+
+The workflow runs the recovery helper and its negative tests from a pinned
+Utilities commit. Recovery verifies the run and artifact identities, whole ZIP,
+source revisions, product receipt and individual input bytes before publishing
+the input directory. Only the four `inputs/` members enter Lists packaging.
+The Lists build still repeats the store and SD projections and runs native
+admission in both normal and sanitizer modes with the original System fixtures.

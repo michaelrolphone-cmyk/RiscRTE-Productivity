@@ -3,7 +3,7 @@ on:
   push:
     branches: [work/lists-shared-elf-20261102]
   pull_request:
-    paths: ['scripts/*lists*', 'tests/test_shared_lists.py', 'docs/LISTS_SHARED_DELIVERY.md', '.github/workflows/shared-lists.yml']
+    paths: ['scripts/*lists*', 'tests/test_shared_lists.py', 'tests/test_lists_input_recovery.py', 'docs/lists-retained-inputs.json', 'docs/LISTS_SHARED_DELIVERY.md', '.github/workflows/shared-lists.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -45,17 +45,42 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install pyelftools==0.32
-      - name: Retrieve immutable original product inputs
+      - uses: actions/checkout@v4
+        with:
+          repository: michaelrolphone-cmyk/RiscRTE-Utilities
+          ref: f9a78dc40127fb75a0d6944375ba3f60c520f4ba
+          path: .deps/Utilities
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/recover_viewer_inputs.py
+            /scripts/package_shared_viewer.py
+            /scripts/inspect_viewer_products.py
+            /docs/viewer-retained-inputs.json
+            /tests/test_viewer_input_recovery.py
+      - name: Check original input contract and archive recovery guards
+        run: |
+          python -m unittest discover -s tests -p test_lists_input_recovery.py -v
+          python .deps/Utilities/tests/test_viewer_input_recovery.py -v
+      - name: Recover the four original product inputs from retained evidence
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p qualification/inputs qualification/logs
-          gh api repos/michaelrolphone-cmyk/RiscRTE-T-Watch-S3/actions/artifacts/13066458995/zip > qualification/inputs/watch.zip
-          gh api repos/michaelrolphone-cmyk/RiscRTE-Wavshare-S3-Touch-AMOLED-2.06/actions/artifacts/13062911920/zip > qualification/inputs/wave.zip
-          gh api -H 'Accept: application/octet-stream' repos/michaelrolphone-cmyk/RiscRTE-XTEINK-X4-PRO/releases/assets/648840942 > qualification/inputs/x4-store.bin
-          gh api -H 'Accept: application/octet-stream' repos/michaelrolphone-cmyk/RiscRTE-XTEINK-X4-PRO/releases/assets/648840698 > qualification/inputs/x4-sd.zip
+          mkdir -p qualification/logs
+          lock=docs/lists-retained-inputs.json
+          repo=repos/michaelrolphone-cmyk/RiscRTE-Utilities
+          artifact=$(jq -er '.artifact.id | numbers' "$lock")
+          run=$(jq -er '.artifact.run_id | numbers' "$lock")
+          gh api "$repo/actions/artifacts/$artifact" > qualification/logs/artifact.json
+          gh api "$repo/actions/runs/$run" > qualification/logs/run.json
+          gh api "$repo/actions/artifacts/$artifact/zip" > "$RUNNER_TEMP/retained.zip"
+          python .deps/Utilities/scripts/recover_viewer_inputs.py \
+            --lock "$lock" --archive "$RUNNER_TEMP/retained.zip" \
+            --artifact-metadata qualification/logs/artifact.json \
+            --run-metadata qualification/logs/run.json \
+            --output qualification/inputs > qualification/logs/original-input-recovery.json
       - name: Canonical full ELF and lossless product projection
         shell: bash
         run: |
@@ -92,4 +117,4 @@ jobs:
           name: shared-lists-products-${{ github.event.pull_request.head.sha || github.sha }}
           path: qualification/
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
