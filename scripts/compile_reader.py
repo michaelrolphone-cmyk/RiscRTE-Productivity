@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-import argparse,hashlib,json,os,subprocess,sys,shutil
+import argparse,hashlib,json,os,subprocess,sys,shutil,shlex
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from reader_sources import inputs,ROOT
@@ -8,12 +8,12 @@ sys.path.insert(0,str(a.system/'scripts'));from scene_sdk import stage_sdk
 if (a.output/'sdk').exists():shutil.rmtree(a.output/'sdk')
 include=stage_sdk(a.runtime,a.system,a.output/'sdk')
 cpp,cc,inc=inputs(a.upstream)
-cpp+=list((ROOT/'reader/port').glob('*.cpp'))+list((ROOT/'reader').glob('*.cpp'))
+cpp+=sorted((ROOT/'reader/port').glob('*.cpp'))+sorted((ROOT/'reader').glob('*.cpp'))
 if a.target:cpp+=[a.runtime/'sdk/cxx/RiscCppRuntime.cpp',a.runtime/'sdk/cxx/upstream/tree.cc',a.runtime/'sdk/cxx/upstream/hash_bytes.cc']
 else:cpp=[p for p in cpp if p.name!='ReaderApp.cpp']
 cpp+=[a.png/'src/PNGdec.cpp',a.jpeg/'src/JPEGDEC.cpp']
 inc=[ROOT/'reader/port',include,a.runtime/'sdk/cxx']+inc+[a.png/'src',a.jpeg/'src',a.upstream/'lib/uzlib/src']
-cc+=list((a.upstream/'lib/uzlib/src').glob('*.c'))+list((a.png/'src').glob('*.c'))
+cc+=sorted((a.upstream/'lib/uzlib/src').glob('*.c'))+sorted((a.png/'src').glob('*.c'))
 # uzlib's public include is under src in this upstream snapshot.
 common=['-Os','-fno-ivopts','-fPIC','-ffunction-sections','-fdata-sections','-fstack-usage','-DRISC_READER_VECTOR_FONTS','-DXML_DTD','-DXML_GE=1','-DXML_NS','-DHAVE_MEMMOVE','-DBYTEORDER=1234','-DXML_CONTEXT_BYTES=1024','-DXML_STATIC','-DFT_CONFIG_OPTION_DISABLE_FILE_SYSTEM','-DPNG_NO_LOGGING','-include',str(ROOT/'reader/port/Arduino.h')]
 base=Path.home()/'.platformio/packages/toolchain-xtensa-esp32s3/bin/xtensa-esp32s3-elf-'
@@ -24,6 +24,10 @@ dep_hash=hashlib.sha256(b''.join(p.read_bytes() for d in [ROOT/'reader',include,
 def compile_one(source):
  name=hashlib.sha256(str(source.resolve()).encode()).hexdigest()[:12]+'-'+source.stem+'.o';dest=a.output/name
  flags=common[:]
+ # Keep the historically stack-budgeted entry/engine translation units native.
+ # GCC's linker plugin optimizes all remaining units together without removing
+ # features; the exact rich-engine and GUI regressions still gate publication.
+ if a.target and source.name not in ('ReaderApp.cpp','ReaderEngine.cpp'):flags+=['-flto','-ffat-lto-objects']+shlex.split(os.environ.get('READER_SUPPORT_OPT_FLAGS',''))
  if a.target and source.suffix in ('.cpp','.cc'):flags=['-include',str(a.runtime/'sdk/cxx/TemplateConfig.h')]+flags
  if source.suffix=='.c':flags=[x for x in flags];idx=flags.index('-include');flags[idx+1]=str(ROOT/'reader/port/CCompat.h')
  cmd=[cxx if source.suffix in ('.cpp','.cc') else c,*flags,*(['-std=c++17','-fno-exceptions','-fno-rtti','-fno-threadsafe-statics'] if source.suffix in ('.cpp','.cc') else ['-std=c99']),*['-I'+str(i) for i in inc],'-c',str(source),'-o',str(dest)]
