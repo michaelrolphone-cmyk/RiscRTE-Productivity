@@ -8,12 +8,12 @@ sys.path.insert(0,str(a.system/'scripts'));from scene_sdk import stage_sdk
 if (a.output/'sdk').exists():shutil.rmtree(a.output/'sdk')
 include=stage_sdk(a.runtime,a.system,a.output/'sdk')
 cpp,cc,inc=inputs(a.upstream)
-cpp+=list((ROOT/'reader/port').glob('*.cpp'))+list((ROOT/'reader').glob('*.cpp'))
+cpp+=sorted((ROOT/'reader/port').glob('*.cpp'))+sorted((ROOT/'reader').glob('*.cpp'))
 if a.target:cpp+=[a.runtime/'sdk/cxx/RiscCppRuntime.cpp',a.runtime/'sdk/cxx/upstream/tree.cc',a.runtime/'sdk/cxx/upstream/hash_bytes.cc']
 else:cpp=[p for p in cpp if p.name!='ReaderApp.cpp']
 cpp+=[a.png/'src/PNGdec.cpp',a.jpeg/'src/JPEGDEC.cpp']
 inc=[ROOT/'reader/port',include,a.runtime/'sdk/cxx']+inc+[a.png/'src',a.jpeg/'src',a.upstream/'lib/uzlib/src']
-cc+=list((a.upstream/'lib/uzlib/src').glob('*.c'))+list((a.png/'src').glob('*.c'))
+cc+=sorted((a.upstream/'lib/uzlib/src').glob('*.c'))+sorted((a.png/'src').glob('*.c'))
 # uzlib's public include is under src in this upstream snapshot.
 common=['-Os','-fno-ivopts','-fPIC','-ffunction-sections','-fdata-sections','-fstack-usage','-DRISC_READER_VECTOR_FONTS','-DXML_DTD','-DXML_GE=1','-DXML_NS','-DHAVE_MEMMOVE','-DBYTEORDER=1234','-DXML_CONTEXT_BYTES=1024','-DXML_STATIC','-DFT_CONFIG_OPTION_DISABLE_FILE_SYSTEM','-DPNG_NO_LOGGING','-include',str(ROOT/'reader/port/Arduino.h')]
 base=Path.home()/'.platformio/packages/toolchain-xtensa-esp32s3/bin/xtensa-esp32s3-elf-'

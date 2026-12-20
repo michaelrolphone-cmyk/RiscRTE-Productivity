@@ -70,8 +70,10 @@ def build(a):
                         'production_symbols': {'method': 'strip --strip-unneeded; remove non-ALLOC Xtensa linker property/literal/instruction metadata and compiler comment', 'unstripped': unstripped,
                         'runtime_sections': before, 'runtime_bytes_and_dynamic_symbols_unchanged': True}})
         return receipt
-    # Layout-only alternatives preserve the complete code/data and ABI. Select
-    # deterministically by the actual existing LZ4 storage codec, not raw size.
+    # Keep the full source and ABI in every candidate. A single LTO partition
+    # lets GCC share support code across units without changing the native
+    # ReaderApp and ReaderEngine objects or their stack checks. Measure the
+    # resulting stored bytes with the same codec used by the Watch packer.
     from reader_lz4_encoder import Encoder
     encoder=Encoder()
     def storage_size(path):
@@ -93,7 +95,9 @@ def build(a):
                             '--upstream',str(staged),'--runtime',str(a.runtime),'--system',str(a.system),
                             '--png',str(a.png),'--jpeg',str(a.jpeg),'--output',str(objects)],check=True,env=env)
         variant_frames=check(objects)
-        for layout,flags in [('default',[]),('alignment',['-Wl,--sort-section=alignment'])]:
+        for layout,flags in [('default',[]),
+                             ('alignment',['-Wl,--sort-section=alignment']),
+                             ('single-partition',['-flto-partition=one'])]:
             label=variant+'-'+layout
             path=a.output/'layout-candidates'/(label+'.elf')
             try:

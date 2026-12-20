@@ -34,15 +34,17 @@ def stage(source,output,apply_patches=True,share_fonts=True):
  return output
 
 def inputs(upstream):
+ # Each discovery group feeds the linker in order. Keep explicit library priority
+ # and make object order independent of the filesystem and checkout history.
  cpp=[];cc=[]
  for lib in LIBS:
-  cpp+=list((upstream/'lib'/lib).rglob('*.cpp'))
-  if lib in ('uzlib','MiniBidi'):cc+=list((upstream/'lib'/lib).glob('*.c'))
+  cpp+=sorted((upstream/'lib'/lib).rglob('*.cpp'))
+  if lib in ('uzlib','MiniBidi'):cc+=sorted((upstream/'lib'/lib).glob('*.c'))
  cpp=[p for p in cpp if p.name not in ('ContentProtection.cpp','BookKey.cpp','ObfuscationUtils.cpp','PersistableStore.cpp')]
  cc += [upstream/'lib/expat'/n for n in ('xmlparse.c','xmlrole.c','xmltok.c')]
  cc += [upstream/'lib/miniz/src/miniz_impl.c']
  cpp += [upstream/'src/ReaderFontSizes.cpp']
  cpp += [upstream/'freeink-font/src'/n for n in ('FtFont.cpp','Gpos.cpp','Gsub.cpp')]
- cc += list((upstream/'freeink-font/src/freetype').glob('*.c'))+[upstream/'freeink-font/src/FontAlloc.c']
+ cc += sorted((upstream/'freeink-font/src/freetype').glob('*.c'))+[upstream/'freeink-font/src/FontAlloc.c']
  inc=[upstream/'src',upstream/'lib/uzlib/src']+[upstream/'lib'/lib for lib in LIBS]+[upstream/'lib',upstream/'lib/Epub/Epub',upstream/'lib/miniz/src',upstream/'lib/miniz/third_party',upstream/'freeink-font/include',upstream/'freeink-font/third_party/freetype/include',upstream/'protection']
  return cpp,cc,inc
